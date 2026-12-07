@@ -1,0 +1,5 @@
+# 로컬 실행 — 각 서비스 주소
+services:
+  deal-url: http://localhost:7001
+  order-url: http://localhost:7002
+  payment-url: http://localhost:7003

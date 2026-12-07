@@ -1,0 +1,37 @@
+# 로컬에 이미 받아 둔 이미지 기준. 계정은 같은 폴더의 .env 에서 읽는다. PostgreSQL 은 다른 프로젝트 컨테이너(5432)와 겹치지 않게 5434 로 연다.
+name: flash-deal
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: flashdeal-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+
+  rabbitmq:
+    image: rabbitmq:3.13.0-management
+    container_name: flashdeal-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"   # 관리 화면 http://localhost:15672
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: flashdeal-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+volumes:
+  rabbitmq-data:
+  postgres-data:

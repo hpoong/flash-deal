@@ -1,0 +1,18 @@
+server:
+  port: 7002
+
+spring:
+  application:
+    name: order-service
+  profiles:
+    default: local
+  config:
+    # 비밀값(.env)은 git 에 올리지 않는다. 루트 실행 · 모듈 디렉터리 실행 둘 다 찾도록 두 경로를 둔다
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - classpath:common.yml
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none

@@ -1,0 +1,14 @@
+server:
+  port: 7001
+
+spring:
+  application:
+    name: deal-service
+  profiles:
+    default: local
+  config:
+    # 비밀값(.env)은 git 에 올리지 않는다. 루트 실행 · 모듈 디렉터리 실행 둘 다 찾도록 두 경로를 둔다
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
+      - classpath:common.yml

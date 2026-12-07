@@ -1,0 +1,6 @@
+rootProject.name = 'flash-deal'
+
+include 'gateway-service'
+include 'deal-service'
+include 'order-service'
+include 'payment-service'

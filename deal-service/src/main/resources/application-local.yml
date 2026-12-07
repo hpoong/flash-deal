@@ -1,0 +1,6 @@
+# 로컬 실행 — docker-compose 인프라 접속 정보. 계정은 .env 에서 읽는다
+spring:
+  data:
+    redis:
+      host: localhost
+      port: 6379

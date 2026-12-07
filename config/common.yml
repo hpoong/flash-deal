@@ -1,0 +1,33 @@
+# 모든 서비스 공통 설정. 루트 build.gradle 이 각 모듈 classpath 에 넣는다.
+management:
+  tracing:
+    # 전파 헤더 표준: W3C traceparent 로 통일 (보낼 때 W3C 만, 받을 때도 W3C 만)
+    propagation:
+      type: w3c
+    sampling:
+      probability: 0.1   # 운영 기준값. 로컬은 아래 local 프로필에서 1.0 으로 올린다
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+spring:
+  rabbitmq:
+    # MQ 메시지에도 trace 를 싣는다. 기본값 false 라 켜지 않으면 비동기 구간에서 traceId 가 끊긴다
+    # (AMQP 를 안 쓰는 gateway-service · deal-service 에는 영향 없음)
+    template:
+      observation-enabled: true          # 발행: 메시지 헤더에 traceparent 를 넣는다
+    listener:
+      simple:
+        observation-enabled: true        # 소비: 헤더의 traceparent 를 이어받아 새 span 을 연다
+
+---
+# 로컬 개발 — 전량 추적
+spring:
+  config:
+    activate:
+      on-profile: local
+management:
+  tracing:
+    sampling:
+      probability: 1.0
