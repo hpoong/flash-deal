@@ -23,6 +23,13 @@ spring:
       - optional:file:../.env[.properties]
       - classpath:common.yml
   cloud:
+    # Bulkhead 끄기 — 라이브러리 기본값이 true 라 넣지 않아도 서비스별 동시 호출이 25개로 제한된다.
+    # 25 를 넘은 요청은 BulkheadFullException → 서킷 실패로 집계 → 서킷 OPEN (k6 50 VUs 에서 에러율 90% 재현).
+    # Bulkhead 는 Redis 14번(Retry Storm) 실험에서 값을 정해 일부러 넣는다
+    circuitbreaker:
+      bulkhead:
+        resilience4j:
+          enabled: false
     gateway:
       server:
         webflux:
