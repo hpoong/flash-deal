@@ -39,6 +39,7 @@ services:
     command:
       - --config.file=/etc/prometheus/prometheus.yml
       - --storage.tsdb.retention.time=7d
+      - --web.enable-remote-write-receiver     # k6 가 부하 테스트 결과를 직접 밀어 넣는다
     extra_hosts:
       - "host.docker.internal:host-gateway"   # 컨테이너 → 호스트(서비스 7000~7003) 접근
     ports:
@@ -64,6 +65,23 @@ services:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
+
+  # 부하 테스트 — 평소에는 안 뜬다. 실행: docker compose run --rm k6 run /scripts/ping.js
+  k6:
+    image: grafana/k6:1.1.0
+    profiles: ["load-test"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # 컨테이너 → 호스트의 Gateway(7000)
+    environment:
+      BASE_URL: http://host.docker.internal:7000
+      K6_OUT: experimental-prometheus-rw                       # 결과를 Prometheus 로 보낸다
+      K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
+      K6_PROMETHEUS_RW_TREND_STATS: p(95),p(99),avg,max        # 응답시간은 이 통계로 저장된다
+      K6_PROMETHEUS_RW_PUSH_INTERVAL: 5s
+    volumes:
+      - ./load-test:/scripts:ro
+    depends_on:
+      - prometheus
 
 volumes:
   rabbitmq-data:
