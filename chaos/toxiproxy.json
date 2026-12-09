@@ -1,0 +1,26 @@
+[
+  {
+    "name": "redis",
+    "listen": "0.0.0.0:16379",
+    "upstream": "redis:6379",
+    "enabled": true
+  },
+  {
+    "name": "deal-service",
+    "listen": "0.0.0.0:18001",
+    "upstream": "host.docker.internal:7001",
+    "enabled": true
+  },
+  {
+    "name": "order-service",
+    "listen": "0.0.0.0:18002",
+    "upstream": "host.docker.internal:7002",
+    "enabled": true
+  },
+  {
+    "name": "payment-service",
+    "listen": "0.0.0.0:18003",
+    "upstream": "host.docker.internal:7003",
+    "enabled": true
+  }
+]

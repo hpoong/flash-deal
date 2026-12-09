@@ -1,0 +1,6 @@
+# 장애 실험 — 서비스 호출을 Toxiproxy 통로(18001~18003)로 거친다. 고장 명령: ./chaos/toxic.sh
+# 실행: --spring.profiles.active=local,chaos  (local 뒤에 둬야 이 값이 덮어쓴다)
+services:
+  deal-url: http://localhost:18001
+  order-url: http://localhost:18002
+  payment-url: http://localhost:18003

@@ -1,0 +1,6 @@
+# 장애 실험 — Redis 를 Toxiproxy 통로(16379)로 거쳐 접속한다. 고장 명령: ./chaos/toxic.sh
+# 실행: --spring.profiles.active=local,chaos  (local 뒤에 둬야 이 값이 덮어쓴다)
+spring:
+  data:
+    redis:
+      port: 16379
