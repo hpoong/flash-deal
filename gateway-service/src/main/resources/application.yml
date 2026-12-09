@@ -1,6 +1,16 @@
 server:
   port: 7000   # gateway-service — 외부 요청 단일 진입점
 
+# 관리 포트 분리 — actuator(health · prometheus 등)는 서비스 포트(7000)가 아닌 17000 으로만 연다.
+# 운영에서는 이 포트를 내부망(모니터링 · 오케스트레이터)에서만 열어 외부에 노출하지 않는다
+management:
+  server:
+    port: 17000
+  # 서킷 상태와 이벤트의 Actuator 노출 목록은 config/common.yml 에서 관리한다
+  health:
+    circuitbreakers:
+      enabled: true          # 서킷 헬스 지표 등록 (OPEN 이어도 Gateway 는 UP 유지)
+
 spring:
   application:
     name: gateway-service
@@ -21,6 +31,15 @@ spring:
             connect-timeout: 1000   # ms. 연결 수립 최대 시간
             response-timeout: 3s    # 응답 대기 최대 시간 (TimeLimiter 와 같은 값 · 최후 안전망)
           routes:
+            # Gateway 에서 차단 — 외부에서 들어온 /actuator/** 는 어떤 서비스로도 넘기지 않고 404 로 끝낸다.
+            # 지금 라우트는 /api/** 뿐이라 막혀 있지만, 나중에 넓은 경로(/**)가 생겨도 actuator 가 새지 않게 명시한다
+            - id: block-actuator
+              uri: no://op
+              order: -1
+              predicates:
+                - Path=/actuator/**,/*/actuator/**,/api/*/actuator/**
+              filters:
+                - SetStatus=404
             # 특가 상품 조회 · 재고 차감 (Redis 캐시 · Lua · 분산락)
             - id: deal-service
               uri: ${services.deal-url}
@@ -51,14 +70,6 @@ spring:
                   args:
                     name: payment-service
                     fallbackUri: forward:/fallback/payment-service
-
-# 서킷 상태 노출 — 엔드포인트 노출 목록은 config/common.yml 에서 관리한다
-#   /actuator/circuitbreakers       : 서킷별 현재 상태 (CLOSED · OPEN · HALF_OPEN) · 실패율
-#   /actuator/circuitbreakerevents  : 최근 호출 결과 · 상태 전환 이력
-management:
-  health:
-    circuitbreakers:
-      enabled: true          # /actuator/health 에 서킷 상태 포함 (OPEN 이어도 Gateway 는 UP 유지)
 
 # 장애 격리 — 라우트별 Circuit Breaker (인스턴스 이름 = 라우트의 CircuitBreaker name)
 # 예외 · 타임아웃만 실패로 센다. 뒤 서비스의 5xx 응답은 그대로 클라이언트에 전달한다

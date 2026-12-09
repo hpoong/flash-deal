@@ -1,6 +1,12 @@
 server:
   port: 7003
 
+# 관리 포트 분리 — actuator(health · prometheus 등)는 서비스 포트(7003)가 아닌 17003 으로만 연다.
+# 운영에서는 이 포트를 내부망(모니터링 · 오케스트레이터)에서만 열어 외부에 노출하지 않는다
+management:
+  server:
+    port: 17003
+
 spring:
   application:
     name: payment-service

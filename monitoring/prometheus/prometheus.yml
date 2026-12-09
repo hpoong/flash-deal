@@ -1,4 +1,5 @@
 # 서비스는 호스트(로컬 IDE · java -jar)에서 뜨고 Prometheus 는 컨테이너에서 뜬다.
+# actuator 는 서비스 포트가 아닌 관리 포트(17000~17003)로만 열려 있다.
 # 컨테이너 → 호스트 접근은 host.docker.internal (docker-compose 의 extra_hosts 로 연결)
 global:
   scrape_interval: 5s        # 장애 실험은 몇 초 단위로 상태가 바뀐다. 기본 1분이면 OPEN 10초를 놓친다
@@ -9,7 +10,7 @@ scrape_configs:
     metrics_path: /actuator/prometheus
     static_configs:
       - targets:
-          - host.docker.internal:7000   # gateway-service
-          - host.docker.internal:7001   # deal-service
-          - host.docker.internal:7002   # order-service
-          - host.docker.internal:7003   # payment-service
+          - host.docker.internal:17000   # gateway-service
+          - host.docker.internal:17001   # deal-service
+          - host.docker.internal:17002   # order-service
+          - host.docker.internal:17003   # payment-service
