@@ -12,3 +12,8 @@ spring:
       - optional:file:.env[.properties]
       - optional:file:../.env[.properties]
       - classpath:common.yml
+  data:
+    redis:
+      # 장애 격리 — Lettuce 기본 명령 타임아웃 60초는 재고 차감 같은 빠른 요청에 너무 길다
+      connect-timeout: 1s   # 연결 수립 최대 시간
+      timeout: 500ms        # 명령 응답 대기 최대 시간

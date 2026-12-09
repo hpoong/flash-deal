@@ -16,19 +16,72 @@ spring:
     gateway:
       server:
         webflux:
+          # 장애 격리 — 기본값은 연결 45초 · 응답 무한 대기라 뒤 서비스가 멈추면 Gateway 도 같이 묶인다
+          httpclient:
+            connect-timeout: 1000   # ms. 연결 수립 최대 시간
+            response-timeout: 3s    # 응답 대기 최대 시간 (TimeLimiter 와 같은 값 · 최후 안전망)
           routes:
             # 특가 상품 조회 · 재고 차감 (Redis 캐시 · Lua · 분산락)
             - id: deal-service
               uri: ${services.deal-url}
               predicates:
                 - Path=/api/deals/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: deal-service
+                    fallbackUri: forward:/fallback/deal-service
             # 주문 생성 (PostgreSQL · Outbox → RabbitMQ 발행)
             - id: order-service
               uri: ${services.order-url}
               predicates:
                 - Path=/api/orders/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: order-service
+                    fallbackUri: forward:/fallback/order-service
             # 결제(Mock) · 알림 (RabbitMQ 소비 · 멱등키 Redis)
             - id: payment-service
               uri: ${services.payment-url}
               predicates:
                 - Path=/api/payments/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: payment-service
+                    fallbackUri: forward:/fallback/payment-service
+
+# 장애 격리 — 라우트별 Circuit Breaker (인스턴스 이름 = 라우트의 CircuitBreaker name)
+# 예외 · 타임아웃만 실패로 센다. 뒤 서비스의 5xx 응답은 그대로 클라이언트에 전달한다
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 20                  # 최근 20건으로 실패율 계산
+        minimum-number-of-calls: 10              # 10건 미만이면 판단하지 않는다
+        failure-rate-threshold: 50               # 실패 50% 이상이면 열림
+        slow-call-duration-threshold: 2s         # 2초 넘으면 느린 호출
+        slow-call-rate-threshold: 50             # 느린 호출 50% 이상이어도 열림
+        wait-duration-in-open-state: 10s         # 열림 유지 후 반열림으로 전환
+        permitted-number-of-calls-in-half-open-state: 3
+        automatic-transition-from-open-to-half-open-enabled: true
+    instances:
+      deal-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 3s                     # 라이브러리 기본 1초 → 3초. 넘으면 fallback
+    instances:
+      deal-service:
+        base-config: default
+      order-service:
+        base-config: default
+      payment-service:
+        base-config: default
