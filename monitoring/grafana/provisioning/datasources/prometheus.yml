@@ -1,0 +1,11 @@
+# Grafana 가 뜰 때 Prometheus 데이터소스를 자동 등록한다 (화면에서 손으로 추가하지 않는다)
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s       # Prometheus scrape_interval 과 맞춘다 ($__rate_interval 계산 기준)

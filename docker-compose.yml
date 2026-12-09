@@ -1,4 +1,4 @@
-# 로컬에 이미 받아 둔 이미지 기준. 계정은 같은 폴더의 .env 에서 읽는다. PostgreSQL 은 다른 프로젝트 컨테이너(5432)와 겹치지 않게 5434 로 연다.
+# 로컬에 이미 받아 둔 이미지 기준 (prometheus · grafana 는 새로 받음). 계정은 같은 폴더의 .env 에서 읽는다. PostgreSQL 은 다른 프로젝트 컨테이너(5432)와 겹치지 않게 5434 로 연다.
 name: flash-deal
 
 services:
@@ -32,6 +32,41 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
+  # 메트릭 수집 — 호스트에서 뜬 서비스의 /actuator/prometheus 를 5초마다 긁어 온다
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: flashdeal-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # 컨테이너 → 호스트(서비스 7000~7003) 접근
+    ports:
+      - "127.0.0.1:9090:9090"   # http://localhost:9090
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  # 대시보드 — 데이터소스 · 대시보드는 monitoring/grafana 에서 자동 등록된다
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: flashdeal-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"        # 로컬 전용 — 로그인 없이 대시보드 보기
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:3000:3000"   # http://localhost:3000
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+
 volumes:
   rabbitmq-data:
   postgres-data:
+  prometheus-data:
+  grafana-data:
