@@ -52,6 +52,14 @@ spring:
                     name: payment-service
                     fallbackUri: forward:/fallback/payment-service
 
+# 서킷 상태 노출 — 엔드포인트 노출 목록은 config/common.yml 에서 관리한다
+#   /actuator/circuitbreakers       : 서킷별 현재 상태 (CLOSED · OPEN · HALF_OPEN) · 실패율
+#   /actuator/circuitbreakerevents  : 최근 호출 결과 · 상태 전환 이력
+management:
+  health:
+    circuitbreakers:
+      enabled: true          # /actuator/health 에 서킷 상태 포함 (OPEN 이어도 Gateway 는 UP 유지)
+
 # 장애 격리 — 라우트별 Circuit Breaker (인스턴스 이름 = 라우트의 CircuitBreaker name)
 # 예외 · 타임아웃만 실패로 센다. 뒤 서비스의 5xx 응답은 그대로 클라이언트에 전달한다
 resilience4j:
@@ -67,6 +75,8 @@ resilience4j:
         wait-duration-in-open-state: 10s         # 열림 유지 후 반열림으로 전환
         permitted-number-of-calls-in-half-open-state: 3
         automatic-transition-from-open-to-half-open-enabled: true
+        register-health-indicator: true          # /actuator/health 에 서킷별 상태 표시
+        allow-health-indicator-to-fail: false    # 서킷이 OPEN 이어도 Gateway health 를 DOWN 으로 바꾸지 않는다
     instances:
       deal-service:
         base-config: default

@@ -9,7 +9,19 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        # circuitbreakers · circuitbreakerevents 는 Resilience4j 가 있는 gateway-service 에만 생긴다 (다른 서비스에선 무시)
+        # 서비스 yml 에서 덮어쓰지 않는다 — import 한 이 파일이 우선순위가 높아 서비스 쪽 값은 적용되지 않는다
+        include: health,info,prometheus,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      probes:
+        enabled: true          # /actuator/health/liveness · readiness (기본은 K8s 에서만 켜짐)
+  metrics:
+    tags:
+      application: ${spring.application.name}   # 모든 지표에 서비스명 태그 → 서비스별로 나눠 본다
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true             # p95 · p99 응답시간 계산용 히스토그램
 
 spring:
   rabbitmq:

@@ -36,6 +36,8 @@ subprojects {
 		// 분산 추적: traceId/spanId 를 로그에 남기고 서비스 간 호출 헤더(W3C traceparent)로 전파. 설정은 config/common.yml
 		implementation 'org.springframework.boot:spring-boot-micrometer-tracing-brave'
 		implementation 'io.micrometer:micrometer-tracing-bridge-brave'
+		// 메트릭: /actuator/prometheus 로 응답시간 · 에러율 · 커넥션 풀 등 노출. Before / After 측정 기준
+		runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
 		compileOnly 'org.projectlombok:lombok'
 		annotationProcessor 'org.projectlombok:lombok'
