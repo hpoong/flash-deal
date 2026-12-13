@@ -1,7 +1,7 @@
 # 로컬 실행 — docker-compose 인프라 접속 정보. 계정은 .env 에서 읽는다
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5434/${POSTGRES_DB}
+    url: jdbc:postgresql://localhost:5434/${POSTGRES_DB}?currentSchema=orders
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   rabbitmq:

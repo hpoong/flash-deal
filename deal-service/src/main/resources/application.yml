@@ -18,6 +18,14 @@ spring:
       - optional:file:.env[.properties]
       - optional:file:../.env[.properties]
       - classpath:common.yml
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none   # 스키마는 Flyway 만 만든다
+  flyway:
+    # DB 분리 — PostgreSQL 하나를 서비스별 스키마로 나눈다 (deal · orders). 다른 서비스 스키마는 읽지 않는다
+    # 스키마가 없으면 Flyway 가 만든다. 접속 스키마는 datasource url 의 currentSchema 와 같아야 한다
+    schemas: deal
   data:
     redis:
       # 장애 격리 — Lettuce 기본 명령 타임아웃 60초는 재고 차감 같은 빠른 요청에 너무 길다

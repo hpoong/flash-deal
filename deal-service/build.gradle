@@ -1,4 +1,11 @@
 dependencies {
+	implementation project(':common')
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+	// 특가 원본 DB (PostgreSQL deal 스키마). 캐시 실험(Redis 2 · 4 · 7)의 원본 조회 대상
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	// 스키마는 Flyway 만 만든다 (db/migration). JPA ddl-auto 는 none
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	runtimeOnly 'org.flywaydb:flyway-database-postgresql'
+	runtimeOnly 'org.postgresql:postgresql'
 }
