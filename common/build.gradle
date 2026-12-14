@@ -1,4 +1,4 @@
-// 서비스 공통 라이브러리 (공통 에러 응답). 실행 jar 가 아니라 deal · order · payment 가 의존성으로 쓴다.
+// 서비스 공통 라이브러리 (공통 응답 · 공통 에러 처리). 실행 jar 가 아니라 deal · order · payment 가 의존성으로 쓴다.
 // Gateway 는 WebFlux 라 쓰지 않는다 (fallback 응답만 같은 모양으로 맞춘다)
 bootJar {
 	enabled = false

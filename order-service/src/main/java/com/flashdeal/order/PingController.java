@@ -1,5 +1,6 @@
 package com.flashdeal.order;
 
+import com.flashdeal.common.response.ApiResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -10,8 +11,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class PingController {
 
 	@GetMapping("/api/orders/ping")
-	public String ping() {
+	public ApiResponse<String> ping() {
 		log.info("ping");
-		return "order-service ok";
+		return ApiResponse.ok("order-service ok");
 	}
 }

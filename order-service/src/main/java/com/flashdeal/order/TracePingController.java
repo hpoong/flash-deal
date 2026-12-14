@@ -1,5 +1,6 @@
 package com.flashdeal.order;
 
+import com.flashdeal.common.response.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Queue;
@@ -22,10 +23,10 @@ public class TracePingController {
 	private final RabbitTemplate rabbitTemplate;
 
 	@GetMapping("/api/orders/ping/mq")
-	public String pingMq() {
+	public ApiResponse<String> pingMq() {
 		log.info("publish {}", TRACE_PING_QUEUE);
 		rabbitTemplate.convertAndSend(TRACE_PING_QUEUE, "ping");
-		return "order-service published to " + TRACE_PING_QUEUE;
+		return ApiResponse.ok("order-service published to " + TRACE_PING_QUEUE);
 	}
 
 	/** 확인용이라 durable 하지 않게 둔다. payment-service 리스너 선언과 속성이 같아야 한다. */
