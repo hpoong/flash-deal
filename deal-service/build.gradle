@@ -1,6 +1,9 @@
 dependencies {
 	implementation project(':common')
 	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	// API 문서 (Swagger UI). http://localhost:7001/swagger-ui.html — Gateway 는 라우트하지 않으므로 서비스 포트로 직접 연다
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
 	implementation 'org.springframework.boot:spring-boot-starter-data-redis'
 	// 특가 원본 DB (PostgreSQL deal 스키마). 캐시 실험(Redis 2 · 4 · 7)의 원본 조회 대상
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
