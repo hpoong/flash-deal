@@ -51,6 +51,11 @@ public class Deal {
 
 	private Instant updatedAt;
 
+	/** 지금 살 수 있나 = OPEN 이고 마감 전. 마감 스케줄러가 돌기 전(최대 1초)에도 마감 시각이 지났으면 막는다 */
+	public boolean isPurchasable(Instant now) {
+		return status == DealStatus.OPEN && now.isBefore(closeAt);
+	}
+
 	public static Deal create(String name, int originalPrice, int dealPrice, int quantity, int perUserLimit,
 			Instant openAt, Instant closeAt, Instant now) {
 		Deal deal = new Deal();

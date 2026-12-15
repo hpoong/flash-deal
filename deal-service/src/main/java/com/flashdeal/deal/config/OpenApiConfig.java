@@ -15,7 +15,7 @@ public class OpenApiConfig {
 				.title("deal-service API")
 				.version("v1")
 				.description("""
-						특가 등록 · 조회 · 오픈. 모든 응답은 공통 응답 { success, data, error } 로 감싼다.
+						특가 등록 · 조회 · 오픈 · 구매 · 정합성 리포트. 모든 응답은 공통 응답 { success, data, error } 로 감싼다.
 						실패 시 HTTP 상태 코드는 원인에 맞게 내려가고, error.code 로 원인을 구분한다."""));
 	}
 }

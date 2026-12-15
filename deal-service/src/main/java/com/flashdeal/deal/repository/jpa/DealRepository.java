@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface DealRepository extends JpaRepository<Deal, Long> {
 
@@ -29,6 +30,17 @@ public interface DealRepository extends JpaRepository<Deal, Long> {
 			update Deal d set d.status = com.flashdeal.deal.domain.DealStatus.OPEN, d.openAt = :now, d.updatedAt = :now
 			where d.id = :id and d.status = com.flashdeal.deal.domain.DealStatus.SCHEDULED and d.closeAt > :now""")
 	int markOpen(@Param("id") Long id, @Param("now") Instant now);
+
+	/**
+	 * 재고를 다 판 특가를 SOLD_OUT 으로. OPEN 인 것만 바꿔서 여러 요청이 동시에 불러도 한 번만 바뀐다.
+	 * 구매는 트랜잭션 없이 돌아서 이 메서드가 직접 트랜잭션을 연다.
+	 */
+	@Transactional
+	@Modifying(clearAutomatically = true)
+	@Query("""
+			update Deal d set d.status = com.flashdeal.deal.domain.DealStatus.SOLD_OUT, d.updatedAt = :now
+			where d.id = :id and d.status = com.flashdeal.deal.domain.DealStatus.OPEN""")
+	int markSoldOut(@Param("id") Long id, @Param("now") Instant now);
 
 	/** 마감 시각이 지난 특가를 한 번에 CLOSED 로 바꾼다. 바뀐 행 수를 돌려준다 */
 	@Modifying(clearAutomatically = true)
