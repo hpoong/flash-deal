@@ -37,6 +37,15 @@ spring:
 deal:
   stock:
     strategy: naive
+  # 서비스 간 호출 격리 — order-service 주문 생성 · 통계. 기본값(무한 대기)을 쓰지 않는다. 재시도는 하지 않는다
+  # 응답 대기 2s 는 Gateway 응답 대기(3s) 안에서 끝나야 한다 (order 쪽 DB 대기 1s + 쿼리 1s 를 견딘다)
+  order-client:
+    connect-timeout: 500ms
+    read-timeout: 2s
+  # 구매 API 멱등성 (Idempotency-Key)
+  idempotency:
+    processing-ttl: 10s   # 처리 중 표시. order 응답 대기(2s)보다 넉넉히 길게. 서버가 처리 도중 죽어도 이 시간 뒤 풀린다
+    result-ttl: 24h       # 결과 보관. 이 시간 안에 같은 키로 오면 저장된 결과를 돌려준다
 
 # API 문서(Swagger) — 기본은 끈다. local 프로필에서만 켠다 (application-local.yml)
 springdoc:

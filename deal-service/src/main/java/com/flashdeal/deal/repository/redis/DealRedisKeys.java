@@ -18,4 +18,12 @@ public final class DealRedisKeys {
 	public static String bought(Long dealId, Long userId) {
 		return "deal:bought:" + dealId + ":" + userId;
 	}
+
+	/**
+	 * 구매 요청 멱등키 (Idempotency-Key 헤더). 사용자마다 따로 둬서 다른 사용자가 같은 키를 보내도 섞이지 않는다.
+	 * 예: {@code deal:idempotency:7:3f2a...} = "PROCESSING" 또는 구매 결과 JSON
+	 */
+	public static String idempotency(Long userId, String key) {
+		return "deal:idempotency:" + userId + ":" + key;
+	}
 }

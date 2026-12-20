@@ -27,4 +27,14 @@ public class DealStockStore {
 		String value = redis.opsForValue().get(DealRedisKeys.stock(dealId));
 		return value != null ? Integer.valueOf(value) : null;
 	}
+
+	/**
+	 * 구매 1건을 되돌린다 = 재고 +1 · 이 사용자의 구매 수 −1. 주문 생성이 실패했을 때 부른다 (best-effort).
+	 * 두 명령을 따로 보낸다. 중간에 실패하면 한쪽만 되돌아가고, 재고 쪽이 실패하면 유령 차감으로 남는다 (Redis 13번).
+	 * 같은 구매를 두 번 되돌리지 않는다는 보장도 없다 — 주문ID 원장으로 막는 것은 Redis 12번(15번 실험)이다.
+	 */
+	public void restore(Long dealId, Long userId) {
+		redis.opsForValue().increment(DealRedisKeys.stock(dealId));
+		redis.opsForValue().decrement(DealRedisKeys.bought(dealId, userId));
+	}
 }

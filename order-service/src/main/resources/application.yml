@@ -18,6 +18,12 @@ spring:
       - optional:file:.env[.properties]
       - optional:file:../.env[.properties]
       - classpath:common.yml
+  datasource:
+    hikari:
+      # 장애 격리 — 기본 커넥션 대기 30초 · 쿼리 타임아웃 없음. deal 의 응답 대기(2s) 안에 끝나야 한다
+      connection-timeout: 1000   # ms. 풀에서 커넥션을 못 받으면 1초 뒤 실패 (최솟값 250)
+      data-source-properties:
+        options: -c statement_timeout=1000   # ms. PostgreSQL 이 1초 넘는 SQL 을 끊는다 (서버 쪽 · 모든 SQL. Flyway 마이그레이션에도 걸린다)
   jpa:
     open-in-view: false
     hibernate:

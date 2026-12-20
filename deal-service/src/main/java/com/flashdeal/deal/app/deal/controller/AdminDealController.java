@@ -39,8 +39,8 @@ public class AdminDealController {
 	}
 
 	@Operation(summary = "정합성 리포트", description = """
-			처음 수량(DB) · 남은 재고(Redis) · 차감 수 · 초과 판매 수. 부하 테스트가 끝난 뒤 본다.
-			정상이면 oversoldCount = 0. 주문 수 · 유령 차감 수는 4단계(주문 생성)부터 채워진다.
+			처음 수량(DB) · 남은 재고(Redis) · 차감 수 · 초과 판매 수 · 주문 수(order-service) · 유령 차감 수. 부하 테스트가 끝난 뒤 본다.
+			정상이면 oversoldCount = 0 · phantomCount = 0. order-service 가 응답하지 않으면 주문 수 · 유령 차감 수는 null.
 			예: curl localhost:7001/admin/deals/1/consistency
 
 			실패: 404 DEAL_NOT_FOUND""")
